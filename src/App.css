@@ -349,6 +349,7 @@ body {
 .session-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 8px 20px;
   background: var(--bg);
@@ -403,6 +404,90 @@ body {
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--accent);
+}
+
+.session-btn--custom {
+  color: var(--text-secondary);
+}
+
+.session-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.session-custom-input {
+  width: 38px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  padding: 2px 0;
+}
+
+.session-custom-input::placeholder {
+  color: var(--text-faint);
+}
+
+.session-custom-unit {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-right: 4px;
+  user-select: none;
+}
+
+.session-custom-start {
+  padding: 3px 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font);
+  letter-spacing: -0.01em;
+  transition: background var(--ease), opacity var(--ease);
+}
+
+.session-custom-start:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.session-custom-start:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.session-custom-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  transition: background var(--ease), color var(--ease);
+}
+
+.session-custom-cancel:hover {
+  background: var(--bg-hover);
+  color: var(--text);
 }
 
 .session-btn--interrupt {

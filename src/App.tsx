@@ -56,6 +56,9 @@ const DURATION_OPTIONS = [
   { label: "90 min", seconds: 5400 },
 ];
 
+const MIN_CUSTOM_MINUTES = 1;
+const MAX_CUSTOM_MINUTES = 1440;
+
 function execFormat(command: string, value?: string) {
   document.execCommand(command, false, value);
 }
@@ -154,7 +157,34 @@ function App() {
   const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
   const [updating, setUpdating] = useState(false);
 
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customMinutes, setCustomMinutes] = useState("");
+  const customInputRef = useRef<HTMLInputElement>(null);
+
   const { session, start, stop, interrupt } = useSession();
+
+  const parsedCustomMinutes = Number.parseInt(customMinutes, 10);
+  const isCustomValid =
+    Number.isInteger(parsedCustomMinutes) &&
+    parsedCustomMinutes >= MIN_CUSTOM_MINUTES &&
+    parsedCustomMinutes <= MAX_CUSTOM_MINUTES;
+
+  const openCustomTime = () => {
+    setCustomOpen(true);
+    requestAnimationFrame(() => customInputRef.current?.focus());
+  };
+
+  const closeCustomTime = () => {
+    setCustomOpen(false);
+    setCustomMinutes("");
+  };
+
+  const handleStartCustom = () => {
+    if (!isCustomValid) return;
+    const seconds = parsedCustomMinutes * 60;
+    closeCustomTime();
+    start(seconds);
+  };
 
   const updateToolbarState = useCallback(() => {
     setActiveFormats({
@@ -789,11 +819,69 @@ function App() {
                 <button
                   key={opt.seconds}
                   className="session-btn"
-                  onClick={() => start(opt.seconds)}
+                  onClick={() => {
+                    if (customOpen) closeCustomTime();
+                    start(opt.seconds);
+                  }}
                 >
                   {opt.label}
                 </button>
               ))}
+              {customOpen ? (
+                <form
+                  className="session-custom"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleStartCustom();
+                  }}
+                >
+                  <input
+                    ref={customInputRef}
+                    className="session-custom-input"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={customMinutes}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+                      setCustomMinutes(digits);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") {
+                        e.preventDefault();
+                        closeCustomTime();
+                      }
+                    }}
+                    placeholder="45"
+                    aria-label="Custom session minutes"
+                  />
+                  <span className="session-custom-unit">min</span>
+                  <button
+                    type="submit"
+                    className="session-custom-start"
+                    disabled={!isCustomValid}
+                  >
+                    Start
+                  </button>
+                  <button
+                    type="button"
+                    className="session-custom-cancel"
+                    onClick={closeCustomTime}
+                    aria-label="Cancel custom time"
+                    title="Cancel"
+                  >
+                    ×
+                  </button>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  className="session-btn session-btn--custom"
+                  onClick={openCustomTime}
+                >
+                  Custom
+                </button>
+              )}
               {sessionsRemaining !== null && !license?.activated && sessionsRemaining > 0 && (
                 <span className="session-label" style={{ marginLeft: "auto" }}>
                   {sessionsRemaining} free session{sessionsRemaining !== 1 ? "s" : ""} remaining
